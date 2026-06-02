@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>男友智商修復系統 v1.0</title>
+    <style>
+        :root {
+            --bg-color: #0d0e15;
+            --panel-bg: #161824;
+            --text-main: #e2e8f0;
+            --text-muted: #64748b;
+            --error-color: #ef4444;
+            --success-color: #10b981;
+            --accent-color: #3b82f6;
+            --warning-color: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace, "Microsoft JhengHei";
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--panel-bg);
+            border: 1px solid #2d3142;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+        }
+
+        .terminal-header {
+            border-bottom: 1px solid #2d3142;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .terminal-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .dot-r { background-color: var(--error-color); }
+        .dot-y { background-color: var(--warning-color); }
+        .dot-g { background-color: var(--success-color); }
+
+        .divider {
+            color: var(--text-muted);
+            margin: 15px 0;
+            letter-spacing: -1px;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        /* 各階段畫面控制 */
+        .step-view {
+            display: none;
+        }
+
+        .step-view.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 標題與內文 */
+        .error-title {
+            color: var(--error-color);
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            letter-spacing: 2px;
+            margin: 15px 0;
+        }
+
+        .center-text {
+            text-align: center;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .list-item {
+            margin: 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.05rem;
+        }
+
+        .list-item.fail { color: var(--error-color); }
+        .list-item.success { color: var(--success-color); }
+
+        /* 進度條 */
+        .progress-container {
+            margin: 25px 0;
+        }
+        .progress-bar {
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            color: var(--accent-color);
+            margin-bottom: 8px;
+            word-break: break-all;
+        }
+        .progress-num {
+            text-align: right;
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        /* 按鈕風格 */
+        .btn {
+            display: block;
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+            margin-top: 25px;
+            transition: all 0.2s ease;
+            text-align: center;
+            outline: none;
+        }
+
+        .btn:hover {
+            background: rgba(59, 130, 246, 0.1);
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-error {
+            border-color: var(--error-color);
+            color: var(--error-color);
+        }
+        .btn-error:hover {
+            background: rgba(239, 68, 68, 0.1);
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.3);
+        }
+
+        /* 星星評價 */
+        .rating-row {
+            margin: 10px 0;
+            font-size: 1.1rem;
+        }
+        .stars {
+            color: var(--warning-color);
+            letter-spacing: 2px;
+        }
+
+        /* 道歉信框 */
+        .letter-box {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid var(--accent-color);
+            padding: 20px;
+            border-radius: 4px;
+            margin: 20px 0;
+            line-height: 1.8;
+            font-size: 1rem;
+            color: #cbd5e1;
+            text-align: justify;
+            white-space: pre-line;
+        }
+
+        .heart {
+            color: var(--error-color);
+            display: inline-block;
+            animation: heartBeat 1.2s infinite;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="terminal-header">
+            <div class="terminal-dots">
+                <div class="dot dot-r"></div>
+                <div class="dot dot-y"></div>
+                <div class="dot dot-g"></div>
+            </div>
+            <div>SYSTEM_REPAIR_OS v1.0</div>
+        </div>
+
+        <div id="view-stage1" class="step-view active">
+            <div class="divider">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</div>
+            <div class="error-title">ERROR 404</div>
+            <div class="center-text" style="color: var(--error-color);">男友智商未找到</div>
+            <div class="divider">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</div>
+            
+            <p style="margin-bottom: 15px; color: #94a3b8;">系統偵測到嚴重錯誤：</p>
+            <div class="list-item fail">❌ 說話沒經過大腦</div>
+            <div class="list-item fail">❌ 沒有顧慮女友感受</div>
+
+            
+            <p style="margin-top: 20px; color: var(--text-muted);">錯誤代碼：<br><span style="color: #fca5a5;">GF_IS_ANGRY</span></p>
+            <div class="divider">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</div>
+            
+            <button class="btn btn-error" onclick="goToStage2()">[ 開始修復系統 ]</button>
+        </div>
+
+        <div id="view-stage2" class="step-view">
+            <p style="color: var(--accent-color); font-weight: bold;">第一步：錯誤分析</p>
+            <p style="margin-top: 10px; color: var(--text-muted);">正在分析問題...</p>
+            
+            <div class="progress-container">
+                <div id="progress-loading" class="progress-bar">█▒▒▒▒▒▒▒▒▒</div>
+                <div id="progress-number" class="progress-num">10%</div>
+            </div>
+
+            <div id="analysis-result" style="display: none;">
+                <p style="color: var(--success-color); font-weight: bold; margin-bottom: 15px;">分析完成</p>
+                <p style="color: #94a3b8; margin-bottom: 8px;">造成錯誤原因：</p>
+                <div style="padding-left: 15px; border-left: 2px solid var(--error-color); margin-bottom: 20px;">
+                    <p style="margin: 5px 0; color: #f87171;">95% 男友的問題</p>
+                    <p style="margin: 5px 0; color: #f87171;">5% 男友的問題</p>
+                </div>
+                <p style="color: var(--error-color); font-weight: bold;">系統判定：</p>
+                <p style="font-size: 1.1rem; margin-top: 5px; color: #fff;">真的全都是男友的問題</p>
+                
+                <button class="btn" onclick="goToStage3()">[ 下一步：重要資料備份 ]</button>
+            </div>
+        </div>
+
+        <div id="view-stage3" class="step-view">
+            <p style="color: var(--accent-color); font-weight: bold;">第二步：重要資料備份</p>
+            <p id="search-text" style="margin-top: 10px; color: var(--text-muted);">正在搜尋最珍貴資料...</p>
+            
+            <div id="backup-list" style="margin-top: 20px; display: none;">
+                <div class="list-item success">✓ 她的笑容</div>
+                <div class="list-item success">✓ 她的陪伴</div>
+                <div class="list-item success">✓ 她的關心</div>
+                <div class="list-item success">✓ 她的耐心</div>
+                <div class="list-item success">✓ 我們的回憶</div>
+                
+                <p style="margin-top: 25px; color: var(--warning-color); font-weight: bold; text-align: center; background: rgba(245, 158, 11, 0.08); padding: 12px; border: 1px dashed var(--warning-color); border-radius: 4px;">
+                    系統發現以上資料無法被取代。
+                </p>
+                
+                <button class="btn" onclick="goToStage4()">[ 下一步：系統評價 ]</button>
+            </div>
+        </div>
+
+        <div id="view-stage4" class="step-view">
+            <p style="color: var(--accent-color); font-weight: bold;">第三步：系統評價</p>
+            <p id="load-text" style="margin-top: 10px; color: var(--text-muted);">女友資料載入中...</p>
+            
+            <div id="evaluation-content" style="margin-top: 20px; display: none;">
+                <p style="color: var(--text-muted); margin-bottom: 5px;">姓名：</p>
+                <p style="font-size: 1.2rem; font-weight: bold; color: #fff; margin-bottom: 20px;">全世界最棒的女朋友</p>
+                
+                <p style="color: var(--text-muted); margin-bottom: 10px;">特質：</p>
+                <div class="rating-row"><span class="stars">★★★★★</span> 善良</div>
+                <div class="rating-row"><span class="stars">★★★★★</span> 可愛</div>
+                <div class="rating-row"><span class="stars">★★★★★</span> 溫柔</div>
+                <div class="rating-row"><span class="stars">★★★★★</span> 有耐心</div>
+                <div class="rating-row"><span class="stars">★★★★★</span> 值得被珍惜</div>
+                
+                <div style="margin-top: 25px; border: 1px dashed var(--accent-color); padding: 15px; border-radius: 6px; text-align: center; background: rgba(59, 130, 246, 0.05);">
+                    <span style="color: var(--accent-color); font-weight: bold;">系統提示：</span><br>
+                    <span style="color: #e2e8f0; font-style: italic;">「能遇見她，是本系統運行至今最大的幸運。」</span>
+                </div>
+                
+                <button class="btn" onclick="goToStage5()">[ 執行修復程式 ]</button>
+            </div>
+        </div>
+
+        <div id="view-stage5" class="step-view">
+            <p style="color: var(--success-color); font-weight: bold; font-size: 1.2rem; text-align: center;">🔧 系統修復進程 🔧</p>
+            
+            <p style="margin-top: 15px; color: var(--text-muted);">修復內容：</p>
+            <div class="list-item success">✓ 承認自己做錯</div>
+            <div class="list-item success">✓ 理解妳為什麼難過</div>
+            <div class="list-item success">✓ 認真反省</div>
+            <div class="list-item success">✓ 努力改進</div>
+            
+            <div class="letter-box">親愛的：
+我知道這次是我做得不好。
+讓妳難過、生氣或失望，都是因為我沒有處理好自己的言行。
+希望妳願意再給我一次機會。</div>
+            
+            <button class="btn" onclick="goToStage6()">[ 查看系統狀態 ]</button>
+        </div>
+
+        <div id="view-stage6" class="step-view">
+            <div class="divider">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</div>
+            <div class="center-text" style="color: var(--success-color); font-size: 1.4rem; letter-spacing: 1px;">
+                系統狀態：已修復
+            </div>
+            <div class="divider">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</div>
+            
+            <div class="center-text" style="font-size: 1.2rem; margin: 30px 0; color: #fff;">
+                仍需：<span class="heart">❤️</span> 女友原諒授權
+            </div>
+            <div class="divider">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</div>
+            
+            <p style="text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-top: 20px;">
+                核心行為邏輯已重新封裝。等待最高管理權限核准...
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        // 切換畫面的輔助函式
+        function switchView(stageId) {
+            document.querySelectorAll('.step-view').forEach(view => {
+                view.classList.remove('active');
+            });
+            document.getElementById(stageId).classList.add('active');
+        }
+
+        // 進入第二階段（錯誤分析）：模擬網頁動態讀取跑條的特效
+        function goToStage2() {
+            switchView('view-stage2');
+            const progBar = document.getElementById('progress-loading');
+            const progNum = document.getElementById('progress-number');
+            const resultDiv = document.getElementById('analysis-result');
+            
+            setTimeout(() => {
+                progBar.innerText = "███▒▒▒▒▒▒▒";
+                progNum.innerText = "30%";
+            }, 600);
+
+            setTimeout(() => {
+                progBar.innerText = "██████▒▒▒▒";
+                progNum.innerText = "60%";
+            }, 1200);
+
+            setTimeout(() => {
+                progBar.innerText = "██████████";
+                progNum.innerText = "100%";
+            }, 1800);
+
+            setTimeout(() => {
+                resultDiv.style.display = 'block';
+            }, 2100);
+        }
+
+        // 進入第三階段（資料備份）：短暫等待感
+        function goToStage3() {
+            switchView('view-stage3');
+            setTimeout(() => {
+                document.getElementById('search-text').innerText = "搜尋完成，核心重要記憶已打包：";
+                document.getElementById('backup-list').style.display = 'block';
+            }, 1000);
+        }
+
+        // 進入第四階段（系統評價）：短暫等待感
+        function goToStage4() {
+            switchView('view-stage4');
+            setTimeout(() => {
+                document.getElementById('load-text').style.display = 'none';
+                document.getElementById('evaluation-content').style.display = 'block';
+            }, 1000);
+        }
+
+        // 進入第五階段（執行修復程式）
+        function goToStage5() {
+            switchView('view-stage5');
+        }
+
+        // 進入第六階段（彩蛋系統狀態）
+        function goToStage6() {
+            switchView('view-stage6');
+        }
+    </script>
+</body>
+</html>
